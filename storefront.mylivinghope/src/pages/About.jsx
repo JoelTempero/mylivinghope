@@ -1,8 +1,8 @@
-import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import ScrollReveal from '../components/ScrollReveal'
 import CardTilt from '../components/CardTilt'
 import { goToShop } from '../lib/shop'
+import { usePageMeta } from '../lib/seo'
 import InstagramFeed from '../components/sections/InstagramFeed'
 
 const audiences = [
@@ -51,9 +51,10 @@ const audiences = [
 export default function About() {
   const navigate = useNavigate()
 
-  useEffect(() => {
-    document.title = 'About — My Living Hope'
-  }, [])
+  usePageMeta(
+    'About — My Living Hope',
+    'The story behind My Living Hope: Scripture-based prayer cards and resources that help you bring your whole self to God.',
+  )
 
   return (
     <div id="main-content" className="mt-[80px] md:mt-[90px]">

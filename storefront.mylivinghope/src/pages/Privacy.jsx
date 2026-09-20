@@ -1,9 +1,10 @@
-import { useEffect } from 'react'
+import { usePageMeta } from '../lib/seo'
 
 export default function Privacy() {
-  useEffect(() => {
-    document.title = 'Privacy Policy — My Living Hope'
-  }, [])
+  usePageMeta(
+    'Privacy Policy — My Living Hope',
+    'How My Living Hope collects, uses and protects your personal information.',
+  )
 
   return (
     <div id="main-content" className="mt-[80px] md:mt-[90px]">

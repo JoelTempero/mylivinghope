@@ -1,9 +1,10 @@
-import { useEffect } from 'react'
+import { usePageMeta } from '../lib/seo'
 
 export default function Terms() {
-  useEffect(() => {
-    document.title = 'Terms & Conditions — My Living Hope'
-  }, [])
+  usePageMeta(
+    'Terms & Conditions — My Living Hope',
+    'The terms you agree to when ordering Prayer Portals and other resources from My Living Hope.',
+  )
 
   return (
     <div id="main-content" className="mt-[80px] md:mt-[90px]">
