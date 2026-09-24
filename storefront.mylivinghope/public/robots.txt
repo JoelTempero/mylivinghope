@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mylivinghope.org.nz/sitemap.xml
+Sitemap: https://mylivinghope.nz/sitemap.xml

@@ -12,7 +12,7 @@ const STRIPE_SECRET_KEY = defineSecret('STRIPE_SECRET_KEY')
 const STRIPE_WEBHOOK_SECRET = defineSecret('STRIPE_WEBHOOK_SECRET')
 
 const SHIPPING_FLAT_CENTS = 700 // flat NZ shipping, confirmed by Jesse 2026-06-11
-const STOREFRONT_URL = 'https://mylivinghope.org.nz' // use dev URL when testing locally
+const STOREFRONT_URL = 'https://mylivinghope.nz' // use dev URL when testing locally
 
 exports.createCheckoutSession = onCall({ secrets: [STRIPE_SECRET_KEY], cors: true }, async (request) => {
   const stripe = require('stripe')(STRIPE_SECRET_KEY.value())

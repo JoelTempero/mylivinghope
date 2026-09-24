@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom'
 // Router-level SEO: the canonical URL and the robots tag for the current route.
 // Titles and descriptions stay with the pages (usePageMeta in lib/seo.js), so
 // each thing has one owner.
-const BASE_URL = 'https://mylivinghope.org.nz'
+const BASE_URL = 'https://mylivinghope.nz'
 
 // Personal, transient pages: real URLs, but never worth indexing.
 const NOINDEX = ['/cart', '/checkout/success', '/checkout/cancel']
