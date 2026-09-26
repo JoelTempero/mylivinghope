@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixing mylivinghope.org.nz</title>
+<style>
+  :root { --ink: #1f2a24; --green: #2f5d4a; --blush: #f6e9e6; --line: #e3ddd8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 16px 64px; background: #fbf9f7; color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; color: var(--green); }
+  h2 { font-size: 21px; margin: 36px 0 10px; color: var(--green); }
+  p { margin: 0 0 14px; }
+  .lead { font-size: 19px; }
+  .box { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin: 16px 0; }
+  .warn { background: var(--blush); border-color: #e8c9c2; }
+  ol { padding-left: 22px; margin: 0; }
+  ol li { margin: 0 0 12px; }
+  ol li strong { display: block; }
+  .small { font-size: 15px; color: #5c6660; }
+  code { background: #f0ece8; padding: 2px 6px; border-radius: 4px; font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Fixing mylivinghope.org.nz</h1>
+  <p class="lead">The short version: the old domain never actually left Shopify, it expired on 22 September, and Shopify can fix it for free. Here is what to do.</p>
+
+  <h2>What happened</h2>
+  <p>When we moved the website to Cloudflare, only the <em>settings</em> for the domain moved. The <em>ownership</em> of mylivinghope.org.nz stayed with Shopify. So when the Shopify renewal did not go through on 22 September, Shopify switched the domain off and pointed it at a parking page.</p>
+  <p>The new domain, <strong>mylivinghope.nz</strong>, is fine. The website is live on it. This is only about the old .org.nz address.</p>
+
+  <div class="box warn">
+    <p><strong>Why it matters:</strong> anyone who types the old address, or clicks an old link, sees a parking page. The order-confirmation emails we are about to build also rely on this domain. And the clock is ticking.</p>
+    <p class="small" style="margin:0"><strong>Deadline: around 31 October 2026.</strong> After that it becomes much harder and more expensive to get back.</p>
+  </div>
+
+  <h2>What to do</h2>
+  <div class="box">
+    <ol>
+      <li><strong>Try logging in to Shopify first.</strong> If you can still get into the Shopify admin, go to <em>Settings, then Domains</em>, and you can do steps 3 and 4 yourself. Skip step 2.</li>
+      <li><strong>If you cannot log in, contact Shopify Support.</strong> Tell them: <em>"My store is closed but I need to renew and transfer my domain mylivinghope.org.nz. Please give me temporary admin access for domain management."</em> They do this without you paying to reopen the store, as long as there are no unpaid invoices. You do <u>not</u> need to buy a month of Shopify.</li>
+      <li><strong>Renew the domain for one year.</strong> This is roughly $20 to $30. It brings the domain back to life straight away.</li>
+      <li><strong>Send Joel the transfer code.</strong> In the domain settings, click <em>Transfer domain</em> (or <em>Unlock domain</em>). Shopify will show a transfer authorisation code. Copy it and send it to Joel. Joel will move the domain to Cloudflare properly so this never happens again.</li>
+    </ol>
+  </div>
+
+  <h2>What Joel has already done</h2>
+  <p>Everything on the technical side is set up and waiting. As soon as the domain is renewed, the old address will automatically forward to the new one, including the admin portal. Nothing else is needed from you after step 4.</p>
+
+  <p class="small">Questions? Just message Joel. Prepared 26 September 2026.</p>
+</main>
+</body>
+</html>

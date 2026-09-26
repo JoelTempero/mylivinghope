@@ -12,6 +12,11 @@
 - **`main` is pushed to `origin` (2026-06-21).** The ~86-commit backlog is cleared — origin/main is current.
 - **Commerce migration (off Shopify → Stripe) is LIVE.** Phases 1–3 + **Phase 5 cutover done & deployed** — storefront checks out via live Stripe; client made a real purchase. **Phase 4 (transactional emails) is the remaining build**, blocked on Jesse's Resend account.
 - **Two Jesse to-dos:** (1) **enable Stripe payouts** — the live account has `charges_enabled=true` but `payouts_enabled=false`, so money sits in the Stripe balance until he finishes bank verification; (2) create a **Resend account** + verify sending-domain DNS for Phase 4 emails.
+- **⚠️ NO AUTOMATED TESTS ANYWHERE IN THIS PROJECT (noted 2026-09-05, from a Gate Keeper comparison).** Verified across all three packages: no `test` script, no vitest/jest, no `@firebase/rules-unit-testing`, no test directories, zero test files. Two things are **live in production and unguarded**:
+  1. `portal.mylivinghope/functions/index.js` moves **real money**. The tricky logic is exactly the kind that breaks silently on edit: the `payment_status !== "paid"` guard before fulfilling, the deterministic `orders/{stripeSessionId}` doc id that prevents double-booking on a webhook retry, the order-number counter transaction, and the best-effort inventory decrement that deliberately swallows its own errors.
+  2. `portal.mylivinghope/firestore.rules` (144 lines) guards **real customer names, phones and shipping addresses** with nothing asserting it does what it claims.
+  **For scale:** the Gate Keeper build carries 122 unit tests + 118 rules assertions and has zero real customers. MLH has real customers and real money, and no net.
+  **Suggested order when picked up:** rules test suite first (highest risk, real PII, and the cheaper of the two), then unit tests around the checkout + webhook money paths. **The commerce code itself is good** — server-side price re-resolution, idempotent order writes, transactional counter. This is a missing safety net, not a rewrite.
 
 ## Project Structure
 - `mylivinghope/` — legacy Shopify theme (Liquid templates) — being decommissioned at cutover
@@ -284,11 +289,13 @@ _(Older sessions — May 2026 storefront polish, Instagram feed, image compressi
 - **Instagram posts via embed.js** — curated post URLs with Instagram's official embed script, no API keys or third-party services. Posts are manually updated in `InstagramFeed.jsx` POSTS array.
 
 ## Known Issues
+- **🔴 mylivinghope.org.nz EXPIRED 2026-09-22** (registry status `autoRenewPeriod`, registrar OpenSRS/Tucows = Squarespace Domains). Registrar swapped nameservers to `renewyourname.net` parking, so every .org.nz host (incl. the old portal URL) hits a parking page. **Jesse must renew**, then confirm nameservers are back to `ainsley.ns.cloudflare.com` / `mitchell.ns.cloudflare.com`. Firebase redirect domains (.org.nz → .nz) and Cloudflare records are already staged (2026-09-26) and will light up on their own once NS is restored. **Resend sending-domain DNS (SPF/DKIM/MX on `send.mylivinghope.org.nz`) lives in this zone**, so Phase 4 email depends on the renewal too (or re-verify Resend on `.nz`).
+- **Domain is now mylivinghope.nz** (moved 2026-09-24). Older references to `.org.nz` in this file are historical. Cloudflare zones for both domains live in a **non-Joel Cloudflare account**; a scoped DNS-edit API token was created 2026-09-26. Every Firebase-fronted record must be grey cloud (orange cloud = Firebase sees Cloudflare's 104.21/172.67 IPs and reports "records to remove").
 - **Stripe payouts disabled** — live account `charges_enabled=true` but `payouts_enabled=false`. Payments are taken but stay in the Stripe balance until Jesse finishes bank verification.
 - **Pickup orders still collect a shipping address** — Stripe Checkout's `shipping_address_collection` applies to the whole session; it can't be dropped per shipping option. So "Pickup in Christchurch" orders still have an address attached. Harmless; cleaner fix later if it matters.
 - **`success_url`/`cancel_url` hardcoded to prod** in `functions/index.js` (`STOREFRONT_URL`) — now correct for prod, but local checkout testing won't exercise the success/cancel pages or cart-clear. Switch to env-based URLs if testing checkout locally.
 - **Dead Shopify defensive code in Header.jsx** — the `z-[99999]` + `stopPropagation` cart-button workarounds for the (now-removed) Shopify SDK overlay are harmless but no longer needed; clean up opportunistically.
 - MCP server not yet wired into Joel's `.claude/settings.json`
 - PWA manifest icon missing (`pwa-192x192.png` — console warning on Claude page)
-- **www subdomain** — CNAME added in Cloudflare but not yet registered as custom domain in Firebase Hosting. Visiting www.mylivinghope.org.nz will fail until added.
+- **Portal URL is now `portal.mylivinghope.nz`** (verified live 2026-09-26; `www.mylivinghope.nz` 301s to the apex). Old `portal.mylivinghope.org.nz` is dead until the .org.nz renewal, then it redirects.
 - **Firebase deploy permissions** — `joel@tempero.nz` gets 403 on Hosting API; must use `leojfx@gmail.com` for deploys. Run `firebase login:use leojfx@gmail.com` in storefront dir before deploying.
