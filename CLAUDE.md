@@ -6,6 +6,7 @@
 - **Status**: Portal functional; storefront LIVE at mylivinghope.org.nz on **Stripe Checkout** (Firebase Hosting, DNS via Cloudflare). **Phase 5 cutover done 2026-06-19**. **2nd product (Abide booklet) launched live 2026-06-21** — published, themed, advertised (popup + band + /shop). **Resend is now ready** → Phase 4 (transactional emails) is the next build.
 
 ## ⚠️ Where We Are (read this first)
+- **DOMAIN (2026-09-26): primary is `mylivinghope.nz`; portal is `portal.mylivinghope.nz`; www 301s to apex — all live + verified.** `mylivinghope.org.nz` **expired 2026-09-22** (never left Shopify's registrar). Jesse must renew via Shopify + send the transfer code (handover: `docs/jesse-domain-fix.html`). Redirects .org.nz → .nz are pre-staged in Firebase + Cloudflare. **Resend's sending domain is on .org.nz**, so Phase 4 email depends on the renewal (or re-verify Resend on `.nz`). Details in Known Issues.
 - **DONE (2026-06-21): 2nd product — Abide booklet — LIVE in production.** Published to Firestore (copy/SEO/theme:abide), Abide-themed product page, /shop index, first-visit "Meet Obi" popup, bottom-of-home "latest product" band, real BorisBlackBloxx font + Obi mascot. Deployed; checkout verified. Spec: `docs/superpowers/specs/2026-06-21-abide-booklet-launch-design.md`.
 - **Resend is now READY (Joel, 2026-06-21).** Phase 4 (transactional emails) is unblocked — **the headline next task.**
 - **Home branch: `main`.** All real dev lives here. `sidequest-backup` is an auto-backup branch *behind* main — **do not develop on it.**
@@ -166,6 +167,14 @@ Built + deployed live to `mylivinghope.web.app` / `.org.nz`. Booklet published, 
 - [x] **Storefront deployed** 2026-06-21 (leojfx@gmail.com) — all routes/assets 200 on prod.
 - [ ] Later (portal): add a `theme` selector + SEO fields to the Store CMS so this isn't set by hand in Firestore.
 
+### 🔴 Domain recovery — mylivinghope.org.nz (deadline ~end Oct 2026)
+- [ ] **Jesse: renew .org.nz via Shopify** (log in, or ask Shopify Support for temporary domain-admin access on the closed store — no need to reactivate). Then unlock + grab the transfer auth code → Joel.
+- [ ] **Joel: once renewed, confirm NS are back on `ainsley`/`mitchell`.ns.cloudflare.com** — then check `https://mylivinghope.org.nz` and `portal.mylivinghope.org.nz` 301 to `.nz` (Firebase redirect domains already exist; Cloudflare records already correct, all grey cloud).
+- [ ] **Transfer .org.nz to Cloudflare Registrar** with the auth code (Cloudflare supports .nz; no bonus year on ccTLD transfer).
+- [ ] **Decide Resend domain:** keep `send.mylivinghope.org.nz` (needs the renewal) or re-verify Resend on `mylivinghope.nz` and update DNS. Leaning `.nz` so email doesn't depend on the legacy domain.
+- [ ] **Rotate the Cloudflare API token** created 2026-09-26 (it was pasted through chat).
+- [ ] **Sort `google4ca033ec5d7791ad.html`** — untracked at repo root; if it's the Search Console verification file it belongs in `storefront.mylivinghope/public/`, else delete.
+
 ### 🔴 With Jesse — remaining go-live items
 - [ ] **Enable Stripe payouts** — live account has `charges_enabled=true` but `payouts_enabled=false`. Jesse must finish bank verification in the Stripe dashboard or payments accumulate in the Stripe balance (won't reach his bank).
 - [x] **Resend account READY** (2026-06-21) — unblocks Phase 4 below.
@@ -190,6 +199,12 @@ Built + deployed live to `mylivinghope.web.app` / `.org.nz`. Booklet published, 
 - [ ] Joel to review portal Claude page live and fix any issues
 
 ## Session Log
+### 2026-09-26 — DNS mess: .org.nz expired, .nz www + portal wired via CLI
+- **Diagnosis:** `mylivinghope.org.nz` WHOIS registrar = OpenSRS (Shopify's backend) in `autoRenewPeriod` → the 2026-09-24 "transfer to Cloudflare" only moved nameservers, never the registration; it expired 2026-09-22 and Shopify parked it (`renewyourname.net` NS → 52.223.13.41 lander). Portal on .org.nz only "worked" for Joel via cached DNS/SW. Separately, Firebase's "remove these records" for `www.mylivinghope.nz` were Cloudflare proxy IPs — the .nz records were orange-clouded.
+- **Fixed via API (no console):** created a scoped Cloudflare DNS-edit token (zones are in a non-Joel CF account; wrangler's OAuth token is zone-read only). Script `cf-fix.py` (dry-run → `--apply`): apex/www/portal `.nz` → DNS-only. Also fixed `.org.nz` www (was proxied + pointed at the portal site). Firebase custom domains driven via REST (`gcloud` token as leojfx + `x-goog-user-project` header): www (redirect→apex) and portal verified ~50 min later (Firebase re-checks ~hourly; a no-op PATCH does not force it). Both sites rebuilt + redeployed to purge a Fastly-cached "Site Not Found" at `/`. All three .nz hosts verified 200/301.
+- **.org.nz redirect domains** (apex, www, portal → .nz) already existed in Firebase from 09-24; `HOST_MISMATCH` until renewal. Resend SPF/DKIM/MX found in the .org.nz Cloudflare zone.
+- **Deliverables:** `docs/jesse-domain-fix.html` (plain-language handover + Shopify Support script), memory note `project_dns_issue.md` rewritten with CLI recipes, CLAUDE.md Known Issues. Commit `a349500`.
+
 ### 2026-06-21 — Autopilot: Abide booklet (2nd product) launch build
 - **Goal:** add the 2nd product (Abide – Spiritual Practices Booklet, by Annabelle McLennan, $20) — both sellable and *advertised* on the single-flagship storefront. Brainstormed + scoped with Joel, then built autonomously (autopilot) for him to review on localhost.
 - **Spec:** `docs/superpowers/specs/2026-06-21-abide-booklet-launch-design.md`. **9/9 tasks done. Build + lint clean** (1 pre-existing warning in ScriptureInterlude). All commits local on `main` (unpushed). Dev server live `:3854`, routes 200.
@@ -246,20 +261,7 @@ Built + deployed live to `mylivinghope.web.app` / `.org.nz`. Booklet published, 
 - **Gotcha — PowerShell pipes append `\r\n`:** `"key" | firebase functions:secrets:set --data-file -` stored a trailing newline → Stripe SDK threw `ERR_INVALID_CHAR` in the Authorization header (surfaced as `StripeConnectionError`). Fix: write the value with `[IO.File]::WriteAllText()` (no newline) and pass the file to `--data-file`.
 - **Lint fix:** pre-existing `set-state-in-effect` error in `MobileCard` — flip now triggered alongside `setPhase('open')` instead of a separate effect.
 - Commits: `6245385` (checkout fn), `d16a5b0` (webhook fn), `5c6efe5` (rules), `9992c1b` (storefront). Node 20 functions runtime is deprecated (decommission 2026-10-30) — upgrade before then.
-### 2026-06-09 — Commerce Migration Kickoff: Spec + Phase 1 (Catalog CMS)
-- **Brainstormed + spec'd** the full move off Shopify to a self-hosted stack (Stripe Checkout + own product CMS + order tracking). Spec at `docs/superpowers/specs/2026-06-09-commerce-migration-design.md`, Phase 1 plan at `docs/superpowers/plans/2026-06-09-phase1-catalog-cms.md`. Working on branch `feature/commerce-migration`.
-- **Key decisions:** Stripe Checkout Sessions (hosted, NZD, inline price_data — no Stripe catalog sync); Firestore = catalog source of truth, Stripe webhook = order source of truth; guest checkout + email order tracking; Resend for transactional email; flat-rate shipping (provisional); launch one flagship product but data-driven for many.
-- **Phase 1 implemented (subagent-driven, 3 implementer dispatches + inline review):**
-  - `storeProducts` Firestore collection: security rules (public read where `status==published`, editor/admin write) + composite index (`status` + `sortOrder`) — both deployed via `leojfx@gmail.com`.
-  - Portal: `slugify`/`dollarsToCents`/`centsToDollars` utils; `StoreProducts.jsx` CMS (CRUD, multi-image upload to Storage, draft/publish, price dollars↔cents, slug auto-gen + dedupe, ∞ inventory); route `/store-products` + "Store" sidebar nav.
-  - Storefront: added `firebase` SDK + read-only `lib/firebase.js`; `useProducts.js` hook (one-time getDocs of published, ordered); `InteractiveCards.jsx` renders flagship title/subtitle/price from Firestore with graceful fallback to existing static markup. Buy Button untouched (replaced in Phase 2).
-  - Money stored as integer cents everywhere. Build + lint clean on both apps.
-- **Gotcha caught in review:** published+sortOrder query needs a composite index (verified it errors without one; index deployed).
-- **Joel verified Phase 1 live:** created + published a product in the portal Store CMS, confirmed it rendered on the storefront from Firestore. (Stale-bundle gotcha: a hard refresh was needed to load the new build.)
-- **Phase 2 planned + scoped:** wrote the Phase 2 plan, then trimmed it from a full cart to a **direct Buy Now → Stripe Checkout** (single-product). Build paused pending Jesse's Stripe account.
-- Commits: `21b407c` (docs), `b64cc8f` (rules+utils), `9853a9f` (CMS page), `a003e35` (storefront), `2aa3a64` (index), `c3257e9` (docs), `03b4960`+`14164a5` (phase 2 plan). All on `feature/commerce-migration`.
-
-_(Older sessions — May 2026 storefront polish, Instagram feed, image compression, custom-domain/DNS-to-Cloudflare fix, mobile card rebuild — trimmed; see git history.)_
+_(Older sessions — 2026-06-09 commerce-migration kickoff + Phase 1 catalog CMS, May 2026 storefront polish, Instagram feed, image compression, custom-domain/DNS-to-Cloudflare fix, mobile card rebuild — trimmed; see git history.)_
 
 ## Key Decisions
 - **Per-product theming is data-driven** — a `theme` field on the product doc (`theme: "abide"`, fallback: `abide-*` slug) drives an Abide skin on `ProductPage` (navy/Malibu/pastel, BorisBlackBoxx/Archivo Black, Obi). Default products are unchanged. Future branded products opt in by setting one field. SEO is also data-driven: `ProductPage`/`Shop` read `product.seo` via `usePageMeta` (client-side title + meta description; no per-product OG without prerender).
@@ -281,7 +283,7 @@ _(Older sessions — May 2026 storefront polish, Instagram feed, image compressi
 - **Buy Button over Storefront API** — only 1 product, avoids API token issues, can revisit if catalog grows
 - **Focus on flagship product** — Joel pitching Jesse to lead with 1 card pack, others still in dev
 - **FormSubmit.co for contact form** — free, no backend, no API key. First submission requires email verification by Jesse.
-- **Storefront domain** — mylivinghope.org.nz (was .co.nz in old config). Hosted on Firebase as site `mylivinghope`, separate from portal's default site.
+- **Storefront domain** — `mylivinghope.nz` since 2026-09-24 (was `.org.nz`, before that `.co.nz`). Hosted on Firebase as site `mylivinghope`; portal on the default site at `portal.mylivinghope.nz`. `.org.nz` kept only as a 301 redirect + (currently) Resend sending domain.
 - **Tailwind v4 + inline styles** — Tailwind v4 cascade layers can conflict with custom CSS classes. For responsive positioning that must work, use JS-driven inline styles (see Hero.jsx pattern).
 - **Domain decoupled from Shopify** — Shopify for products/checkout only, domain DNS managed separately. mylivinghope.org.nz registered via Google Domains (now Squarespace Domains).
 - **CSS transforms break position:fixed** — ScrollReveal's `transform: translateY(0)` on `.in-view` creates a containing block. Use `transform: translate() scale()` instead of `position: fixed` for card expand animations. See InteractiveCards.jsx MobileCard pattern.
