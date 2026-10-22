@@ -3,10 +3,10 @@
 ## Overview
 - **Client**: My Living Hope (greeting card business, Jesse Major founder)
 - **Type**: Headless storefront (React/Vite) + Firebase Admin Portal — migrating commerce off Shopify to Stripe
-- **Status**: Portal functional; storefront LIVE at mylivinghope.org.nz on **Stripe Checkout** (Firebase Hosting, DNS via Cloudflare). **Phase 5 cutover done 2026-06-19**. **2nd product (Abide booklet) launched live 2026-06-21** — published, themed, advertised (popup + band + /shop). **Resend is now ready** → Phase 4 (transactional emails) is the next build.
+- **Status**: Portal functional; storefront LIVE at mylivinghope.nz on **Stripe Checkout** (Firebase Hosting, DNS via Cloudflare). **Phase 5 cutover done 2026-06-19**. **2nd product (Abide booklet) launched live 2026-06-21** — published, themed, advertised (popup + band + /shop). **Resend is now ready** → Phase 4 (transactional emails) is the next build.
 
 ## ⚠️ Where We Are (read this first)
-- **DOMAIN (2026-09-26): primary is `mylivinghope.nz`; portal is `portal.mylivinghope.nz`; www 301s to apex — all live + verified.** `mylivinghope.org.nz` **expired 2026-09-22** (never left Shopify's registrar). Jesse must renew via Shopify + send the transfer code (handover: `docs/jesse-domain-fix.html`). Redirects .org.nz → .nz are pre-staged in Firebase + Cloudflare. **Resend's sending domain is on .org.nz**, so Phase 4 email depends on the renewal (or re-verify Resend on `.nz`). Details in Known Issues.
+- **DOMAINS (2026-10-23): primary is `mylivinghope.nz`; portal is `portal.mylivinghope.nz`; www 301s to apex.** `mylivinghope.org.nz` was renewed by Jesse and **transferred to Cloudflare Registrar (completed 2026-10-22, registry shows Key-Systems, NS apollo/fiona.ns.cloudflare.com)**. Its apex, www and portal now **301 to the .nz equivalents with the path kept** (verified 2026-10-23), preserving SEO. Resend: plan is to revive the existing `send.mylivinghope.org.nz` domain (see Phase 4).
 - **DONE (2026-06-21): 2nd product — Abide booklet — LIVE in production.** Published to Firestore (copy/SEO/theme:abide), Abide-themed product page, /shop index, first-visit "Meet Obi" popup, bottom-of-home "latest product" band, real BorisBlackBloxx font + Obi mascot. Deployed; checkout verified. Spec: `docs/superpowers/specs/2026-06-21-abide-booklet-launch-design.md`.
 - **Resend is now READY (Joel, 2026-06-21).** Phase 4 (transactional emails) is unblocked — **the headline next task.**
 - **Home branch: `main`.** All real dev lives here. `sidequest-backup` is an auto-backup branch *behind* main — **do not develop on it.**
@@ -168,11 +168,11 @@ Built + deployed live to `mylivinghope.web.app` / `.org.nz`. Booklet published, 
 - [ ] Later (portal): add a `theme` selector + SEO fields to the Store CMS so this isn't set by hand in Firestore.
 
 ### 🔴 Domain recovery — mylivinghope.org.nz (deadline ~end Oct 2026)
-- [ ] **Jesse: renew .org.nz via Shopify** (log in, or ask Shopify Support for temporary domain-admin access on the closed store — no need to reactivate). Then unlock + grab the transfer auth code → Joel.
-- [ ] **Joel: once renewed, confirm NS are back on `ainsley`/`mitchell`.ns.cloudflare.com** — then check `https://mylivinghope.org.nz` and `portal.mylivinghope.org.nz` 301 to `.nz` (Firebase redirect domains already exist; Cloudflare records already correct, all grey cloud).
-- [ ] **Transfer .org.nz to Cloudflare Registrar** with the auth code (Cloudflare supports .nz; no bonus year on ccTLD transfer).
-- [ ] **Decide Resend domain:** keep `send.mylivinghope.org.nz` (needs the renewal) or re-verify Resend on `mylivinghope.nz` and update DNS. Leaning `.nz` so email doesn't depend on the legacy domain.
-- [ ] **Rotate the Cloudflare API token** created 2026-09-26 (it was pasted through chat).
+- [x] **Jesse renewed .org.nz**; transfer to **Cloudflare Registrar** completed 2026-10-22 (NS apollo/fiona).
+- [x] **.org.nz 301s live** (2026-10-23): Joel added A `@` 199.36.158.100, TXT `@` hosting-site=mylivinghope, CNAME www → mylivinghope.web.app, CNAME portal → my-living-hope.web.app, all grey cloud. Curl-verified apex/www/portal → .nz with path kept. Firebase hostState lags (re-checks ~hourly) but serving works.
+- [x] **Resend domain decided (2026-10-23): revive `send.mylivinghope.org.nz`** rather than set up `.nz` (Joel's time; this project is unpaid). Its records weren't carried into the new zone, so at Phase 4 time: Resend → Domains → that domain → "Auto configure with Cloudflare" → Verify. One click.
+- [ ] **Jesse: cancel the domain/store on Shopify** and settle who pays the .org.nz renewal (now on Cloudflare, auto-renew).
+- [ ] **Delete the Cloudflare API token** created 2026-09-26 (it was pasted through chat; `cf-fix.py` that used it is gone, so delete rather than roll). Cloudflare → My Profile → API Tokens.
 - [ ] **Sort `google4ca033ec5d7791ad.html`** — untracked at repo root; if it's the Search Console verification file it belongs in `storefront.mylivinghope/public/`, else delete.
 
 ### 🔴 With Jesse — remaining go-live items
@@ -182,7 +182,7 @@ Built + deployed live to `mylivinghope.web.app` / `.org.nz`. Booklet published, 
 - [ ] **Decommission Shopify** — storefront no longer references it; cancel the Shopify store / Buy Button product once Jesse confirms.
 
 ### Phase 4 — Tracking + emails (Resend ready — NEXT UP)
-- [ ] Confirmation email on paid, shipped email on tracking entry, storefront `/track-order` + `trackOrder` function. Resend account is ready; needs sending-domain DNS verified + the Resend API key in Secret Manager.
+- [ ] Confirmation email on paid, shipped email on tracking entry, storefront `/track-order` + `trackOrder` function. Resend account is ready. First: re-verify `send.mylivinghope.org.nz` (Cloudflare auto-configure, see Domain section), then the Resend API key in Secret Manager. Send from e.g. `orders@send.mylivinghope.org.nz`, reply-to Jesse.
 
 ### Down the track
 - [ ] **Bulk buy** — quantity-tier / wholesale pricing (client asked 2026-06-19; explore later).
@@ -191,14 +191,18 @@ Built + deployed live to `mylivinghope.web.app` / `.org.nz`. Booklet published, 
 - [x] **Push `main` to origin** — done 2026-06-21 (86 commits). origin/main current.
 - [ ] **Convert `BorisBlackBloxx.ttf` → woff2** — currently shipping the ~52KB ttf; woff2 would be smaller. Update the `@font-face` `src` after converting.
 - [ ] **`.firebase/hosting.*.cache` files keep showing as modified** — deploy artifacts that are git-tracked; consider gitignoring them.
-- [ ] Functions runtime Node 20 deprecated (decommission 2026-10-30) — bump to 22
+- [x] Functions runtime bumped to **Node 22** and deployed 2026-10-23 (all 3 functions ACTIVE, webhook answers 400 to unsigned POST). firebase-functions SDK is flagged outdated; upgrading has breaking changes, do it with tests.
 - [ ] Portal has 16 pre-existing lint errors (useAuth/useTheme fast-refresh, useCollection set-state-in-effect, unused vars in old pages)
-- [ ] **Add www.mylivinghope.org.nz** — CNAME in Cloudflare, also needs adding as a custom domain in the Firebase Hosting console
 - [ ] Wire MCP server into Joel's `.claude/settings.json` for native Firestore tools
 - [ ] Help Jesse get Claude Code set up on his machine
 - [ ] Joel to review portal Claude page live and fix any issues
 
 ## Session Log
+### 2026-10-23 — .org.nz transferred + redirecting; Node 22 functions deployed
+- `.org.nz` transfer to Cloudflare Registrar confirmed at the registry (whois.irs.net.nz: Key-Systems, updated 2026-10-22, NS apollo/fiona). New zone was empty; Joel added the 4 Firebase records (grey cloud). Apex/www/portal now 301 to .nz with path kept.
+- Resend: decided to revive `send.mylivinghope.org.nz` at Phase 4 time (one-click Cloudflare auto-configure) instead of a new `.nz` setup. No code sends email yet.
+- Functions moved to Node 22 (`firebase.json` runtime + `engines`), deployed as leojfx: createCheckoutSession, stripeWebhook, generateContext all ACTIVE on nodejs22. Ahead of the 2026-10-30 Node 20 decommission.
+- Jesse to action: cancel on Shopify, renewal payment. Joel: delete the 2026-09-26 Cloudflare API token.
 ### 2026-09-26 — DNS mess: .org.nz expired, .nz www + portal wired via CLI
 - **Diagnosis:** `mylivinghope.org.nz` WHOIS registrar = OpenSRS (Shopify's backend) in `autoRenewPeriod` → the 2026-09-24 "transfer to Cloudflare" only moved nameservers, never the registration; it expired 2026-09-22 and Shopify parked it (`renewyourname.net` NS → 52.223.13.41 lander). Portal on .org.nz only "worked" for Joel via cached DNS/SW. Separately, Firebase's "remove these records" for `www.mylivinghope.nz` were Cloudflare proxy IPs — the .nz records were orange-clouded.
 - **Fixed via API (no console):** created a scoped Cloudflare DNS-edit token (zones are in a non-Joel CF account; wrangler's OAuth token is zone-read only). Script `cf-fix.py` (dry-run → `--apply`): apex/www/portal `.nz` → DNS-only. Also fixed `.org.nz` www (was proxied + pointed at the portal site). Firebase custom domains driven via REST (`gcloud` token as leojfx + `x-goog-user-project` header): www (redirect→apex) and portal verified ~50 min later (Firebase re-checks ~hourly; a no-op PATCH does not force it). Both sites rebuilt + redeployed to purge a Fastly-cached "Site Not Found" at `/`. All three .nz hosts verified 200/301.
@@ -283,7 +287,7 @@ _(Older sessions — 2026-06-09 commerce-migration kickoff + Phase 1 catalog CMS
 - **Buy Button over Storefront API** — only 1 product, avoids API token issues, can revisit if catalog grows
 - **Focus on flagship product** — Joel pitching Jesse to lead with 1 card pack, others still in dev
 - **FormSubmit.co for contact form** — free, no backend, no API key. First submission requires email verification by Jesse.
-- **Storefront domain** — `mylivinghope.nz` since 2026-09-24 (was `.org.nz`, before that `.co.nz`). Hosted on Firebase as site `mylivinghope`; portal on the default site at `portal.mylivinghope.nz`. `.org.nz` kept only as a 301 redirect + (currently) Resend sending domain.
+- **Storefront domain** — `mylivinghope.nz` since 2026-09-24 (was `.org.nz`, before that `.co.nz`). Hosted on Firebase as site `mylivinghope`; portal on the default site at `portal.mylivinghope.nz`. `.org.nz` kept only as a 301 redirect + the Resend sending domain (`send.`).
 - **Tailwind v4 + inline styles** — Tailwind v4 cascade layers can conflict with custom CSS classes. For responsive positioning that must work, use JS-driven inline styles (see Hero.jsx pattern).
 - **Domain decoupled from Shopify** — Shopify for products/checkout only, domain DNS managed separately. mylivinghope.org.nz registered via Google Domains (now Squarespace Domains).
 - **CSS transforms break position:fixed** — ScrollReveal's `transform: translateY(0)` on `.in-view` creates a containing block. Use `transform: translate() scale()` instead of `position: fixed` for card expand animations. See InteractiveCards.jsx MobileCard pattern.
@@ -291,8 +295,7 @@ _(Older sessions — 2026-06-09 commerce-migration kickoff + Phase 1 catalog CMS
 - **Instagram posts via embed.js** — curated post URLs with Instagram's official embed script, no API keys or third-party services. Posts are manually updated in `InstagramFeed.jsx` POSTS array.
 
 ## Known Issues
-- **🔴 mylivinghope.org.nz EXPIRED 2026-09-22** (registry status `autoRenewPeriod`, registrar OpenSRS/Tucows = Squarespace Domains). Registrar swapped nameservers to `renewyourname.net` parking, so every .org.nz host (incl. the old portal URL) hits a parking page. **Jesse must renew**, then confirm nameservers are back to `ainsley.ns.cloudflare.com` / `mitchell.ns.cloudflare.com`. Firebase redirect domains (.org.nz → .nz) and Cloudflare records are already staged (2026-09-26) and will light up on their own once NS is restored. **Resend sending-domain DNS (SPF/DKIM/MX on `send.mylivinghope.org.nz`) lives in this zone**, so Phase 4 email depends on the renewal too (or re-verify Resend on `.nz`).
-- **Domain is now mylivinghope.nz** (moved 2026-09-24). Older references to `.org.nz` in this file are historical. Cloudflare zones for both domains live in a **non-Joel Cloudflare account**; a scoped DNS-edit API token was created 2026-09-26. Every Firebase-fronted record must be grey cloud (orange cloud = Firebase sees Cloudflare's 104.21/172.67 IPs and reports "records to remove").
+- **Domain is now mylivinghope.nz** (moved 2026-09-24). Older references to `.org.nz` in this file are historical. `.org.nz` is registered on Cloudflare Registrar (since 2026-10-22). Joel's wrangler login is zone-read only, so DNS changes are done in the dashboard. A scoped DNS-edit API token from 2026-09-26 is pending deletion. Every Firebase-fronted record must be grey cloud (orange cloud = Firebase sees Cloudflare's 104.21/172.67 IPs and reports "records to remove").
 - **Stripe payouts disabled** — live account `charges_enabled=true` but `payouts_enabled=false`. Payments are taken but stay in the Stripe balance until Jesse finishes bank verification.
 - **Pickup orders still collect a shipping address** — Stripe Checkout's `shipping_address_collection` applies to the whole session; it can't be dropped per shipping option. So "Pickup in Christchurch" orders still have an address attached. Harmless; cleaner fix later if it matters.
 - **`success_url`/`cancel_url` hardcoded to prod** in `functions/index.js` (`STOREFRONT_URL`) — now correct for prod, but local checkout testing won't exercise the success/cancel pages or cart-clear. Switch to env-based URLs if testing checkout locally.
