@@ -198,6 +198,7 @@ Built + deployed live to `mylivinghope.web.app` / `.org.nz`. Booklet published, 
 - [ ] Joel to review portal Claude page live and fix any issues
 
 ## Session Log
+- 2026-12-18 — Fonts (Font Book): Inter -> Faculty Glyphic (storefront Abide body + portal sans), Poppins -> Zalando Sans SemiExpanded (portal display). Both builds pass. Not deployed.
 ### 2026-10-23 — .org.nz transferred + redirecting; Node 22 functions deployed
 - `.org.nz` transfer to Cloudflare Registrar confirmed at the registry (whois.irs.net.nz: Key-Systems, updated 2026-10-22, NS apollo/fiona). New zone was empty; Joel added the 4 Firebase records (grey cloud). Apex/www/portal now 301 to .nz with path kept.
 - Resend: decided to revive `send.mylivinghope.org.nz` at Phase 4 time (one-click Cloudflare auto-configure) instead of a new `.nz` setup. No code sends email yet.
